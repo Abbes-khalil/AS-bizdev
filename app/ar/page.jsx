@@ -7,9 +7,9 @@ import RevealOnScroll from "@/components/ui/RevealOnScroll";
 import Section from "@/components/ui/Section";
 import SectionHeading from "@/components/ui/SectionHeading";
 import StepList from "@/components/ui/StepList";
-import { ASSET } from "@/lib/siteData";
+import { ASSET, HOME_MAP } from "@/lib/siteData";
 import { buildMetadata } from "@/lib/seo/buildMetadata";
-import { organisationJsonLd } from "@/lib/seo/headTags";
+import { organisationJsonLd, websiteJsonLd } from "@/lib/seo/headTags";
 import { ROUTES } from "@/lib/routes";
 
 export const generateMetadata = () => buildMetadata("home", "ar");
@@ -100,6 +100,12 @@ export default function HomePageAr() {
           __html: JSON.stringify(organisationJsonLd("ar")),
         }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(websiteJsonLd("ar")),
+        }}
+      />
 
       <main>
         {/* HERO — who we help, what we do, where, in one screen (§7). */}
@@ -137,7 +143,7 @@ export default function HomePageAr() {
               <RevealOnScroll variant="right" delay={0.15} className="relative">
                 <div className="relative mx-auto aspect-square w-full">
                   <Image
-                    src={ASSET + "maps.webp"}
+                    src={ASSET + HOME_MAP}
                     alt={t.hero.mapAlt}
                     fill
                     priority

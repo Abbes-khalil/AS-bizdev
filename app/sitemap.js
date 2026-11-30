@@ -7,6 +7,7 @@ import {
 } from "@/lib/seo/articleLanguages";
 import { ROUTE_LAST_MODIFIED } from "@/lib/data/routeLastModified";
 import { SITE_URL } from "@/lib/constants/site";
+import { ROUTE_IMAGES, articleImages } from "@/lib/seo/sitemapImages";
 
 const LOW_PRIORITY = new Set(["policy"]);
 
@@ -46,6 +47,7 @@ export default async function sitemap() {
         changeFrequency: key === "news" ? "weekly" : "monthly",
         priority: priorityFor(key),
         alternates: { languages },
+        ...(ROUTE_IMAGES[key] ? { images: ROUTE_IMAGES[key] } : {}),
       });
     }
   }
@@ -59,12 +61,14 @@ export default async function sitemap() {
       articleAlternates(article, "fr").alternates;
 
     for (const lang of langs) {
+      const images = articleImages(article, lang);
       entries.push({
         url: articleAbsoluteUrl(article, lang),
         lastModified: article.publishedAt ?? undefined,
         changeFrequency: "weekly",
         priority: 0.6,
         ...(languages ? { alternates: { languages } } : {}),
+        ...(images.length ? { images } : {}),
       });
     }
   }

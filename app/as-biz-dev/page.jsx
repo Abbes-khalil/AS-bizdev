@@ -11,6 +11,7 @@ import TextCard from "@/components/ui/TextCard";
 import { buildMetadata } from "@/lib/seo/buildMetadata";
 import { organisationJsonLd } from "@/lib/seo/headTags";
 import { ROUTES } from "@/lib/routes";
+import { TEAM_PHOTOS } from "@/lib/data/team";
 
 export const generateMetadata = () => buildMetadata("about", "fr");
 
@@ -23,14 +24,7 @@ export const generateMetadata = () => buildMetadata("about", "fr");
 // ============================================
 // CONTENU AFFICHÉ — modifier ici (titres, textes, équipe)
 // ============================================
-const PHOTOS = {
-  stephane: "employe/stephane.webp",
-  wafa: "employe/wafa.webp",
-  khalil: "employe/khalil.webp",
-  kaouther: "employe/kaouther.webp",
-  taher: "employe/taher.webp",
-  Achwek: "employe/Achwek.jpeg",
-};
+const PHOTOS = TEAM_PHOTOS;
 
 const CONTENT = {
   hero: {
