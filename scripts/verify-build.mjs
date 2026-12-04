@@ -60,12 +60,13 @@ for (const { lang, path, alternates } of INDEXABLE_ROUTES) {
     continue;
   }
 
-  const localeMarker =
-    lang === "fr"
-      ? '<html lang="fr" dir="ltr"'
-      : `<div lang="${lang}" dir="${DIR[lang]}"`;
+  // The document itself must say which language it is in: each language has
+  // its own root layout (app/(fr), app/(en), app/(ar)), so `<html lang dir>`
+  // is written by the server. A French `<html>` on an English or Arabic
+  // page is what this check exists to refuse.
+  const localeMarker = `<html lang="${lang}" dir="${DIR[lang]}"`;
   if (!html.includes(localeMarker)) {
-    failures.push(`${path} — missing server-rendered ${lang}/${DIR[lang]} locale marker`);
+    failures.push(`${path} — <html> is not served with lang="${lang}" dir="${DIR[lang]}"`);
     continue;
   }
 

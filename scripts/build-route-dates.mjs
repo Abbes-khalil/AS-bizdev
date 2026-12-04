@@ -27,25 +27,42 @@ import { fileURLToPath } from "node:url";
 
 import { LANGS, ROUTES } from "../lib/routes.js";
 
-const pageFileFor = (path) => `app${path === "/" ? "" : path}/page.jsx`;
+// Each language has its own root layout, in a route group: app/(fr),
+// app/(en), app/(ar). The group is not part of the URL.
+const pageFileFor = (path, lang) =>
+  `app/(${lang})${path === "/" ? "" : path}/page.jsx`;
+
+// A page's "last modified" date is the last commit that changed what the
+// page says. `--follow` reads the history through a file move; a commit that
+// only moved the file (or moved it and fixed an import path: a rename that
+// kept 90 % or more of the content) is skipped, so moving every page into
+// its language group does not give them all the same date.
+const MOVE_ONLY_SIMILARITY = 90;
 
 const lastCommitDate = (file) => {
+  let log;
   try {
-    return (
-      execSync(`git log -1 --format=%aI -- "${file}"`, {
-        encoding: "utf8",
-      }).trim() || null
+    log = execSync(
+      `git log --follow -M --format=@%aI --name-status -- "${file}"`,
+      { encoding: "utf8" },
     );
   } catch {
     return null;
   }
+  for (const block of log.split("@").slice(1)) {
+    const [date, ...changes] = block.trim().split("\n").filter(Boolean);
+    const rename = /^R(\d+)\t/.exec(changes[0] ?? "");
+    if (rename && Number(rename[1]) >= MOVE_ONLY_SIMILARITY) continue;
+    return date;
+  }
+  return null;
 };
 
 const entries = {};
 for (const key of Object.keys(ROUTES)) {
   for (const lang of LANGS) {
     const path = ROUTES[key][lang];
-    const date = lastCommitDate(pageFileFor(path));
+    const date = lastCommitDate(pageFileFor(path, lang));
     if (date) entries[path] = date;
   }
 }

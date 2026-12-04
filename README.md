@@ -52,17 +52,23 @@ npm run check:i18n     # fail if a FR/EN dictionary pair drifts apart
 
 Every URL is a real file under `app/`, following Next.js's file-based routing — no client-side router, no route config beyond the data below.
 
-**`lib/routes.js`** is still the single source of truth for the *pairing* between languages, the sitemap, the language switcher and hreflang tags — it holds `{ fr, en }` paths per page key, but each of those paths is also a literal folder in `app/`:
+**`lib/routes.js`** is still the single source of truth for the *pairing* between languages, the sitemap, the language switcher and hreflang tags — it holds `{ fr, en, ar }` paths per page key, but each of those paths is also a literal folder in `app/`.
+
+Each language lives in its own **route group** — `app/(fr)`, `app/(en)`, `app/(ar)` — with its own root layout, so the server writes the right `<html lang dir>` (French, English, and Arabic right-to-left). The group name is not part of the URL. The three layouts are one line each: everything shared is in `components/layout/RootDocument.jsx` and `lib/seo/rootMetadata.js`. `scripts/verify-build.mjs` (run after every build) fails if a page is served with the wrong `<html lang dir>`.
 
 ```
-app/page.jsx                                   → /                      (fr)
-app/en/page.jsx                                 → /en
-app/nos-solutions/page.jsx                      → /nos-solutions         (fr)
-app/en/solutions/page.jsx                       → /en/solutions
-app/marches/afrique/page.jsx                    → /marches/afrique       (fr)
-app/en/markets/africa/page.jsx                  → /en/markets/africa
-app/news/[slug]/page.jsx                        → /news/:slug            (dynamic, Supabase-backed)
+app/(fr)/page.jsx                               → /                      (fr)
+app/(en)/en/page.jsx                            → /en
+app/(ar)/ar/page.jsx                            → /ar
+app/(fr)/nos-solutions/page.jsx                 → /nos-solutions         (fr)
+app/(en)/en/solutions/page.jsx                  → /en/solutions
+app/(fr)/marches/afrique/page.jsx               → /marches/afrique       (fr)
+app/(en)/en/markets/africa/page.jsx             → /en/markets/africa
+app/(fr)/news/[slug]/page.jsx                   → /news/:slug            (dynamic, Supabase-backed)
+app/global-not-found.jsx                        → any unknown address    (404)
 ```
+
+Moving between two languages is a full page load (two different root layouts) — that is what lets the document itself change language.
 
 English slugs are **not** literal translations: they are the search expressions the English site targets (`outsourced-export-sales-management`, `commercial-acceleration`), so the URL itself carries weight.
 
@@ -209,7 +215,7 @@ Each page exists at two indexable addresses. The active language is derived from
 | | How |
 |---|---|
 | **Per-page metadata** | Every `app/**/page.jsx` exports `generateMetadata()` — title, description, canonical, `alternates.languages` (hreflang), OpenGraph, Twitter card, sourced from `lib/seo/metadata.js` |
-| **OG image** | `public/brand_assets/og-image.png` (1200×630), resolved to an absolute URL via `metadataBase` in `app/layout.jsx` |
+| **OG image** | `public/brand_assets/og-image.png` (1200×630), resolved to an absolute URL via `metadataBase` in `lib/seo/rootMetadata.js` (shared by the three root layouts) |
 | **Structured data** | `Organization` JSON-LD on every page (`lib/seo/headTags.js`); `BreadcrumbList` JSON-LD on nested pages (market zones, solution sub-pages, articles) |
 | **Sitemap** | `app/sitemap.js` — every route in `ROUTES` plus every published article, each with a real `lastModified`. That date comes from `lib/data/routeLastModified.js`, a **snapshot generated locally** by `scripts/build-route-dates.mjs` (`git log` at Vercel's build time doesn't work reliably against a shallow clone — see that script's comment for the full story). **Re-run and commit it whenever a page's route file changes.** |
 | **Robots** | `app/robots.js` |
@@ -273,12 +279,13 @@ All three call `useReducedMotion()` and render the *same element structure* rega
 
 ```
 app/
-├─ page.jsx · en/page.jsx                Home, FR + EN
-├─ <slug>/page.jsx                       one folder per FR route
-├─ en/<slug>/page.jsx                    one folder per EN route
-├─ news/[slug]/page.jsx                  dynamic article route (Supabase)
+├─ (fr)/layout.jsx · (en)/… · (ar)/…     one root layout per language (<html lang dir>)
+├─ (fr)/page.jsx · (en)/en/page.jsx      Home, FR + EN (+ (ar)/ar/page.jsx)
+├─ (fr)/<slug>/page.jsx                  one folder per FR route
+├─ (en)/en/<slug>/page.jsx               one folder per EN route (same for (ar)/ar)
+├─ (fr)/news/[slug]/page.jsx             dynamic article route (Supabase)
 ├─ api/ingest-article/route.js           n8n ingestion endpoint
-├─ layout.jsx                            root layout — metadataBase, OG defaults
+├─ global-not-found.jsx                  404 for unknown addresses
 ├─ sitemap.js · robots.js
 app/
 ├─ <route>/_components/   Each page's *Content.jsx + *Content.content.js, colocated (see § above)

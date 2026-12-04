@@ -13,7 +13,8 @@ by more than one URL, so they can't live in one page's `_components/`:
   and `app/en/news/page.jsx` directly (each route only renders it once);
   `ArticleContent.jsx` stays here because `/news/:slug` and `/en/news/:slug`
   both render it.
-- `NotFoundContent.jsx` — used by both language trees' `not-found.jsx`.
+- `NotFoundContent.jsx` — the 404 wording, rendered by `NotFoundPage.jsx` for each language
+  tree's `not-found.jsx` and for `app/global-not-found.jsx`.
 
 ## Shared content that still lives in its own file
 

@@ -57,6 +57,13 @@ const SECURITY_HEADERS = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Each language has its own root layout (app/(fr), app/(en), app/(ar)) so
+  // the server writes the right `<html lang dir>`. With several root
+  // layouts, the site-wide 404 page is app/global-not-found.jsx, which Next
+  // only reads behind this flag.
+  experimental: {
+    globalNotFound: true,
+  },
   async redirects() {
     return Object.entries(LEGACY_REDIRECTS).map(([from, key]) => ({
       source: from,

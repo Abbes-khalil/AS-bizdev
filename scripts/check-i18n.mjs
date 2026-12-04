@@ -16,7 +16,7 @@ const BASE = new URL("../lib/i18n/content/", import.meta.url);
 // resolves under BASE.
 const MODULE_URLS = {
   markets: new URL(
-    "../app/marches/_components/MarketsContent.content.js",
+    "../app/(fr)/marches/_components/MarketsContent.content.js",
     import.meta.url,
   ),
 };
