@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 /**
  * One-off generator: snapshots each route's last-git-commit date into
  * static data (lib/data/routeLastModified.js), consumed by app/sitemap.js.
@@ -29,8 +30,12 @@ import { LANGS, ROUTES } from "../lib/routes.js";
 
 // Each language has its own root layout, in a route group: app/(fr),
 // app/(en), app/(ar). The group is not part of the URL.
-const pageFileFor = (path, lang) =>
-  `app/(${lang})${path === "/" ? "" : path}/page.jsx`;
+// The news list sits in a `(liste)` route group, so its loading skeleton does not
+// wrap the article pages (a streamed article answered 200 to a redirect or a 404).
+const pageFileFor = (path, lang) => {
+  const dossier = `app/(${lang})${path === "/" ? "" : path}`;
+  return existsSync(`${dossier}/page.jsx`) ? `${dossier}/page.jsx` : `${dossier}/(liste)/page.jsx`;
+};
 
 // A page's "last modified" date is the last commit that changed what the
 // page says. `--follow` reads the history through a file move; a commit that
