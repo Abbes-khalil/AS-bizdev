@@ -52,7 +52,7 @@ const CONTENT = {
     },
     {
       title: "Mesure d'audience et cookies",
-      body: "Avec votre accord, ce site mesure sa fréquentation avec Google Analytics (Google Ireland Limited) : pages consultées, source de la visite, type d'appareil et pays approximatif. Ces mesures servent uniquement à comprendre ce qui est consulté. Rien n'est déposé ni mesuré tant que vous n'avez pas accepté, votre choix est conservé un an, et vous pouvez le modifier à tout moment avec le lien « Gérer mes cookies » en bas de chaque page. Avec le même accord, le site utilise aussi Ahrefs Web Analytics (Ahrefs Pte. Ltd., Singapour), qui compte les pages consultées sans cookie et sans conserver votre adresse IP. Le site utilise aussi Vercel Web Analytics, une mesure sans cookie qui ne permet pas de vous identifier.",
+      body: "Avec votre accord, ce site mesure sa fréquentation avec Google Analytics (Google Ireland Limited) : pages consultées, source de la visite, type d'appareil et pays approximatif. Ces mesures servent uniquement à comprendre ce qui est consulté. Aucun cookie n'est déposé et Google Analytics ne mesure rien tant que vous n'avez pas accepté, votre choix est conservé un an, et vous pouvez le modifier à tout moment avec le lien « Gérer mes cookies » en bas de chaque page. Le site utilise aussi Ahrefs Web Analytics (Ahrefs Pte. Ltd., Singapour), qui compte les pages consultées sans cookie, sans identifiant et sans conserver votre adresse IP : il ne collecte aucune donnée personnelle et fonctionne donc sans attendre votre choix. Le site utilise aussi Vercel Web Analytics, une mesure sans cookie qui ne permet pas de vous identifier.",
     },
     {
       title: "Modifications de notre Politique de confidentialité",

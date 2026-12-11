@@ -37,9 +37,10 @@
   var MEASUREMENT_ID = script.getAttribute('data-ga4')
   var CLARITY_ID = script.getAttribute('data-clarity')
   // `data-ahrefs` (option, 11/12/2026, Stade Navarrais) : la clé de données d'Ahrefs Web Analytics,
-  // lue dans le guide d'installation du projet Ahrefs. Chargé seulement après acceptation, comme les
-  // autres : Ahrefs laisse au site la conformité RGPD (« you remain responsible… », aide Ahrefs, relue
-  // le 11/12/2026). Le script part de analytics.ahrefs.com ; si le site sert une CSP, l'autoriser.
+  // lue dans le guide d'installation du projet Ahrefs. Chargé SANS attendre le bandeau depuis le
+  // 11/12/2026 : Ahrefs mesure sans cookie ni identifiant persistant et ne collecte aucune donnée
+  // personnelle (aide Ahrefs, article 10247870, relue le 11/12/2026). Le script part de
+  // analytics.ahrefs.com ; si le site sert une CSP, l'autoriser.
   var AHREFS_KEY = script.getAttribute('data-ahrefs')
   // On ne sort que si AUCUN traceur n'est déclaré : un site peut n'avoir que
   // Clarity, ou n'avoir que GA4. Sortir sur le seul `data-ga4` absent aurait
@@ -449,6 +450,8 @@
   })
 
   function start() {
+    // Ahrefs ne dépend pas du choix au bandeau (voir l'en-tête de AHREFS_KEY).
+    loadAhrefs()
     var consent = getConsent()
     if (consent === 'accepted') {
       loadGa4()

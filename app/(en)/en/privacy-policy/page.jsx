@@ -51,7 +51,7 @@ const CONTENT = {
     },
     {
       title: "Audience measurement and cookies",
-      body: "With your consent, this site measures its traffic with Google Analytics (Google Ireland Limited): pages viewed, where the visit came from, device type and approximate country. These measurements are used only to understand what is read. Nothing is stored or measured until you accept, your choice is kept for one year, and you can change it at any time with the \"Manage cookies\" link at the bottom of every page. With the same consent, the site also uses Ahrefs Web Analytics (Ahrefs Pte. Ltd., Singapore), which counts the pages viewed without cookies and without keeping your IP address. The site also uses Vercel Web Analytics, a cookie-free measurement that cannot identify you.",
+      body: "With your consent, this site measures its traffic with Google Analytics (Google Ireland Limited): pages viewed, where the visit came from, device type and approximate country. These measurements are used only to understand what is read. No cookie is stored and Google Analytics measures nothing until you accept, your choice is kept for one year, and you can change it at any time with the \"Manage cookies\" link at the bottom of every page. The site also uses Ahrefs Web Analytics (Ahrefs Pte. Ltd., Singapore), which counts the pages viewed without cookies, without any identifier and without keeping your IP address: it collects no personal data, so it runs without waiting for your choice. The site also uses Vercel Web Analytics, a cookie-free measurement that cannot identify you.",
     },
     {
       title: "Changes to our Privacy Policy",
