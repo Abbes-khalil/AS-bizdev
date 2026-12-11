@@ -43,6 +43,7 @@ export default function RootDocument({ lang, langFromPath = false, children }) {
           defer
           src="/analytics.js"
           data-ga4="G-3KLFRGSWGC"
+          data-ahrefs="SvM1F42hztgErolfGp6PJQ"
           data-site-name="AS Biz Dev"
           data-privacy-href="/politiques-de-confidentialite"
           data-privacy-href-en="/en/privacy-policy"

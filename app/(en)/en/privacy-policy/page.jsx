@@ -21,7 +21,7 @@ const CONTENT = {
     intro:
       "AS Biz Dev is committed to protecting the privacy of visitors to its website. This Privacy Policy explains how we collect, use, disclose and protect your personal data, in accordance with the General Data Protection Regulation (GDPR).",
     effectiveDate: "Effective date: 20 January 2021.",
-    updatedDate: "This Privacy Policy was last updated on 28 October 2026.",
+    updatedDate: "This Privacy Policy was last updated on 11 December 2026.",
   },
   sections: [
     {
@@ -51,7 +51,7 @@ const CONTENT = {
     },
     {
       title: "Audience measurement and cookies",
-      body: "With your consent, this site measures its traffic with Google Analytics (Google Ireland Limited): pages viewed, where the visit came from, device type and approximate country. These measurements are used only to understand what is read. Nothing is stored or measured until you accept, your choice is kept for one year, and you can change it at any time with the \"Manage cookies\" link at the bottom of every page. The site also uses Vercel Web Analytics, a cookie-free measurement that cannot identify you.",
+      body: "With your consent, this site measures its traffic with Google Analytics (Google Ireland Limited): pages viewed, where the visit came from, device type and approximate country. These measurements are used only to understand what is read. Nothing is stored or measured until you accept, your choice is kept for one year, and you can change it at any time with the \"Manage cookies\" link at the bottom of every page. With the same consent, the site also uses Ahrefs Web Analytics (Ahrefs Pte. Ltd., Singapore), which counts the pages viewed without cookies and without keeping your IP address. The site also uses Vercel Web Analytics, a cookie-free measurement that cannot identify you.",
     },
     {
       title: "Changes to our Privacy Policy",

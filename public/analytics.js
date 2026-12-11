@@ -36,12 +36,29 @@
   if (!script) return
   var MEASUREMENT_ID = script.getAttribute('data-ga4')
   var CLARITY_ID = script.getAttribute('data-clarity')
+  // `data-ahrefs` (option, 11/12/2026, Stade Navarrais) : la clé de données d'Ahrefs Web Analytics,
+  // lue dans le guide d'installation du projet Ahrefs. Chargé seulement après acceptation, comme les
+  // autres : Ahrefs laisse au site la conformité RGPD (« you remain responsible… », aide Ahrefs, relue
+  // le 11/12/2026). Le script part de analytics.ahrefs.com ; si le site sert une CSP, l'autoriser.
+  var AHREFS_KEY = script.getAttribute('data-ahrefs')
   // On ne sort que si AUCUN traceur n'est déclaré : un site peut n'avoir que
   // Clarity, ou n'avoir que GA4. Sortir sur le seul `data-ga4` absent aurait
   // rendu Clarity impossible à poser seul.
-  if (!MEASUREMENT_ID && !CLARITY_ID) return
+  if (!MEASUREMENT_ID && !CLARITY_ID && !AHREFS_KEY) return
   var PRIVACY_HREF = script.getAttribute('data-privacy-href') || '/confidentialite.html'
+  // `data-refus="visite"` (option, 08/11/2026, Stade Navarrais) : un REFUS ne vaut que pour la
+  // visite en cours (sessionStorage) et le bandeau revient à la visite suivante, jamais pendant
+  // la navigation. Une acceptation garde sa durée d'un an. Sans l'attribut, rien ne change : le
+  // refus est gardé un an comme l'acceptation. La CNIL tient pour une bonne pratique de garder le
+  // refus six mois et de ne jamais redemander « pendant la navigation » (questions-réponses
+  // « cookies et autres traceurs », cnil.fr, relu le 08/11/2026) : l'option respecte la seconde
+  // règle, pas la première, et se pose sur décision du client.
+  var REFUS_VISITE = script.getAttribute('data-refus') === 'visite'
   var SITE_NAME = script.getAttribute('data-site-name') || ''
+  // Le cookie illustré du site (consigne de Jérémy du 23/11/2026, « brandé et avec le cookie », généralisée
+  // le 01/12/2026) : une image qui dépasse du coin haut droit de la carte. Même rendu que la prop
+  // `illustration` de CookieBanner.tsx. Absente → carte nue, comme avant.
+  var ILLUSTRATION = script.getAttribute('data-cookie-illustration') || ''
 
   // Langue du bandeau : celle de la page (`<html lang>`), lue au moment de
   // l'afficher, car un site multilingue la change sans recharger le script.
@@ -152,8 +169,22 @@
 
   var cookieRafraichi = false
 
+  function refusDeLaVisite() {
+    try {
+      return window.sessionStorage.getItem(STORAGE_KEY) === 'declined'
+    } catch (e) {
+      return false
+    }
+  }
+
   function getConsent() {
+    if (REFUS_VISITE && refusDeLaVisite()) return 'declined'
     var parCookie = readCookie()
+    // Un refus gardé avant que l'option soit posée ne doit pas tenir un an : on l'oublie.
+    if (REFUS_VISITE && parCookie === 'declined') {
+      writeCookie(null)
+      parCookie = null
+    }
     if (parCookie) {
       if (readStorage() !== parCookie) writeStorage(parCookie)
       if (!cookieRafraichi) {
@@ -163,6 +194,7 @@
       return parCookie
     }
     var parStockage = readStorage()
+    if (REFUS_VISITE && parStockage === 'declined') parStockage = null
     if (parStockage) {
       writeCookie(parStockage)
       cookieRafraichi = true
@@ -172,6 +204,22 @@
   }
 
   function setConsent(value) {
+    if (REFUS_VISITE && value === 'declined') {
+      writeCookie(null)
+      try {
+        window.localStorage.removeItem(STORAGE_KEY)
+        window.localStorage.removeItem(STORAGE_TIMESTAMP_KEY)
+        window.sessionStorage.setItem(STORAGE_KEY, 'declined')
+      } catch (e) {
+        /* stockage indisponible : le bandeau reviendra à la page suivante */
+      }
+      return
+    }
+    try {
+      window.sessionStorage.removeItem(STORAGE_KEY)
+    } catch (e) {
+      /* sessionStorage indisponible */
+    }
     writeCookie(value)
     cookieRafraichi = true
     writeStorage(value)
@@ -206,6 +254,17 @@
     if (!window.clarity) return
     window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'denied' })
     window.clarity('consent', false)
+  }
+
+  /** Snippet officiel Ahrefs, recopié tel quel : un script, sa clé en `data-key`, `async`. */
+  function loadAhrefs() {
+    if (!AHREFS_KEY) return
+    if (document.querySelector('script[src="https://analytics.ahrefs.com/analytics.js"]')) return
+    var s = document.createElement('script')
+    s.src = 'https://analytics.ahrefs.com/analytics.js'
+    s.setAttribute('data-key', AHREFS_KEY)
+    s.async = true
+    document.head.appendChild(s)
   }
 
   function loadGa4() {
@@ -258,11 +317,10 @@
   })
 
   // Même rendu que <CookieBanner /> depuis sa refonte du 11/08/2026 (#870) :
-  // carte détachée, titre, deux boutons PLEINS et STRICTEMENT identiques, refus
-  // en premier (recommandation CNIL ; l'étude CNIL/DITP/BIT mesure 18 % de refus
-  // que l'acceptation soit mise en avant ou non). Le pourquoi complet est en tête
-  // de CookieBanner.tsx. Thème : --pk-banner-bg, --pk-banner-fg, --pk-banner-accent,
-  // --pk-banner-accent-fg ; l'accent porte les DEUX boutons.
+  // carte détachée, titre, deux boutons de même taille, refus en premier. Le pourquoi
+  // complet est en tête de CookieBanner.tsx. Thème : --pk-banner-bg, --pk-banner-fg,
+  // --pk-banner-accent, --pk-banner-accent-fg (Accepter), --pk-banner-refus-bord.
+  // DÉCISION_REFUS_CONTOUR — Décision de Jérémy du 08/11/2026, après « Le refuser trop voyant » sur le site du Stade Navarrais : « Refuser » en contour, « Accepter » plein, partout et toujours. Même taille, même place, refus en premier, un seul clic : le refus reste aussi simple que l'acceptation.
   var BOUTON = [
     'flex:1 1 0', 'min-width:8rem', 'padding:.7rem 1.4rem', 'border-radius:.5rem',
     'border:1px solid transparent', 'background:var(--pk-banner-accent,#2563eb)',
@@ -270,6 +328,9 @@
     'font-weight:600', 'line-height:1.2', 'cursor:pointer', 'text-align:center',
     'letter-spacing:normal', 'text-transform:none',
   ].join(';')
+  // Le refus, en contour : même boîte que BOUTON, seuls le fond, la couleur et le bord changent.
+  var BOUTON_REFUS = BOUTON + ';background:transparent;color:var(--pk-banner-fg,#f4f5f7);' +
+    'border:1px solid var(--pk-banner-refus-bord,currentColor)'
 
   function showBanner() {
     var lang = langueCourante()
@@ -298,9 +359,21 @@
 
     var bloc = document.createElement('div')
     bloc.style.cssText = 'flex:1 1 17rem'
+    if (ILLUSTRATION) {
+      carte.style.position = 'relative'
+      var cookie = document.createElement('img')
+      cookie.src = ILLUSTRATION
+      cookie.alt = ''
+      cookie.setAttribute('aria-hidden', 'true')
+      cookie.width = 80
+      cookie.height = 80
+      cookie.style.cssText = 'position:absolute;top:-42px;right:18px;width:80px;height:80px;object-fit:contain;pointer-events:none'
+      carte.appendChild(cookie)
+    }
     var titre = document.createElement('p')
     titre.style.cssText = 'margin:0 0 .35rem;font-size:1.05rem;font-weight:700;line-height:1.3'
     titre.textContent = t.titre
+    if (ILLUSTRATION) titre.style.paddingRight = '64px'
     var text = document.createElement('p')
     text.style.cssText = 'margin:0;font-size:.95rem;opacity:.88'
     text.textContent = t.mesure(SITE_NAME) + ' '
@@ -315,11 +388,11 @@
     var actions = document.createElement('div')
     actions.style.cssText = 'display:flex;gap:.6rem;flex:1 1 18rem'
 
-    function makeButton(label, onClick) {
+    function makeButton(label, onClick, style) {
       var b = document.createElement('button')
       b.type = 'button'
       b.textContent = label
-      b.style.cssText = BOUTON
+      b.style.cssText = style || BOUTON
       b.addEventListener('click', onClick)
       return b
     }
@@ -327,12 +400,13 @@
     actions.appendChild(makeButton(t.refuser, function () {
       setConsent('declined')
       bar.remove()
-    }))
+    }, BOUTON_REFUS))
     actions.appendChild(makeButton(t.accepter, function () {
       setConsent('accepted')
       bar.remove()
       loadGa4()
       loadClarity()
+      loadAhrefs()
     }))
 
     carte.appendChild(bloc)
@@ -357,6 +431,7 @@
     try {
       window.localStorage.removeItem(STORAGE_KEY)
       window.localStorage.removeItem(STORAGE_TIMESTAMP_KEY)
+      window.sessionStorage.removeItem(STORAGE_KEY)
     } catch (e) {
       /* localStorage indisponible */
     }
@@ -378,6 +453,7 @@
     if (consent === 'accepted') {
       loadGa4()
       loadClarity()
+      loadAhrefs()
     } else if (consent === null) showBanner()
   }
 
