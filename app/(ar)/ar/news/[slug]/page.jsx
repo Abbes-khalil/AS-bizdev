@@ -1,4 +1,4 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 import ArticleContent from "@/components/pages/ArticleContent";
 import RichArticle, { richArticleFor } from "@/components/pages/RichArticle";
@@ -50,7 +50,7 @@ export default async function ArticlePageAr({ params }) {
 
   const canonicalSlug = article.slug.ar ?? article.slug.fr;
   if (slug !== canonicalSlug) {
-    redirect(articleUrl("ar", canonicalSlug));
+    permanentRedirect(articleUrl("ar", canonicalSlug));
   }
 
   const breadcrumb = breadcrumbJsonLd([
