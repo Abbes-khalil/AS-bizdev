@@ -3,6 +3,7 @@ import "@/styles/rich-article.css";
 import RichArticleEffects from "@/components/pages/RichArticleEffects";
 import { RICH_ARTICLES } from "@/lib/data/richArticles";
 import { SITE_NAME, SITE_URL } from "@/lib/constants/site";
+import { articleImages } from "@/lib/seo/sitemapImages";
 
 /** The validated rich layout of an editorial article, or null if it has none. */
 export const richArticleFor = (article, lang) =>
@@ -19,13 +20,18 @@ export default function RichArticle({ article, lang }) {
   const rich = richArticleFor(article, lang);
   if (!rich) return null;
 
+  // Pictures of the article itself: the author portrait is not one.
+  const images = articleImages(article, lang)
+    .filter((src) => !src.includes("stephane-allain-fondateur"))
+    .slice(0, 1);
+
   const articleLd = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: rich.headline,
     inLanguage: lang,
     datePublished: article.publishedAt,
-    image: [`${SITE_URL}/news/commercial-export/commercial-export-recruter-ou-externaliser-deux-voies.webp`],
+    ...(images.length ? { image: images } : {}),
     author: {
       "@type": "Person",
       name: "Stéphane Allain",
