@@ -268,7 +268,38 @@
     document.head.appendChild(s)
   }
 
+  // One container per verified public host and GA4 stream. GTM does not send the first view.
+  var routes = {"asbizdev.com":["G-3KLFRGSWGC","GTM-WQKP7DGG"]}
+  var pair = routes[location.hostname.replace(/^www[.]/, '')]
+  var managed = pair && pair[0] === MEASUREMENT_ID
+  var active = false
+  function manageConsent(allow) {
+    if (!managed || !window.gtag || active === allow) return
+    active = allow
+    window['ga-disable-' + MEASUREMENT_ID] = !allow
+    window.gtag('consent', 'update', {analytics_storage:allow ? 'granted':'denied',
+      ad_storage:'denied',ad_personalization:'denied',ad_user_data:'denied'})
+  }
   function loadGa4() {
+    if (pair && pair[0] !== MEASUREMENT_ID) return
+    if (managed) {
+      if (getConsent() !== 'accepted') return
+      if (window.gtag) { manageConsent(true); return }
+      active = true
+      window.dataLayer = window.dataLayer || []
+      window.gtag = function () { window.dataLayer.push(arguments) }
+      window.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',
+        ad_personalization:'denied',ad_user_data:'denied'})
+      var page = {page_location:location.origin + location.pathname,page_path:location.pathname}
+      window.gtag('set', page)
+      window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'})
+      var loader = document.createElement('script')
+      loader.async = true
+      loader.src = 'https://www.googletagmanager.com/gtm.js?id=' + pair[1]
+      document.head.appendChild(loader)
+      window.gtag('event','page_view',{send_to:MEASUREMENT_ID,page_location:page.page_location,page_path:page.page_path})
+      return
+    }
     if (!MEASUREMENT_ID) return
     if (window.gtag) return
     var s = document.createElement('script')
@@ -291,8 +322,9 @@
    * file gtag officielle.
    */
   function trackEvent(name, params) {
+    if (managed && (!active || getConsent() !== 'accepted')) return false
     if (!window.gtag || !/^[a-z][a-z0-9_]{0,39}$/.test(name)) return false
-    var payload = { page_path: location.pathname + location.search }
+    var payload = { page_path: managed ? location.pathname : location.pathname + location.search }
     var details = params || {}
     for (var key in details) {
       if (Object.prototype.hasOwnProperty.call(details, key)) payload[key] = details[key]
@@ -399,6 +431,7 @@
     }
 
     actions.appendChild(makeButton(t.refuser, function () {
+      manageConsent(false)
       setConsent('declined')
       bar.remove()
     }, BOUTON_REFUS))
@@ -427,6 +460,7 @@
    * un site statique n'a rien à câbler d'autre que l'attribut.
    */
   function resetConsent() {
+    manageConsent(false)
     writeCookie(null)
     cookieRafraichi = false
     try {
