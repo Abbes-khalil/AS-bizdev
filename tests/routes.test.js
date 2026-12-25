@@ -36,6 +36,18 @@ describe("alternatesOf", () => {
     });
   });
 
+  it("uses the translated slug from every language when an article has one", () => {
+    const slugs = { fr: "sujet", en: "topic", ar: "sujet" };
+    const urls = {
+      fr: articleUrl("fr", "sujet"),
+      en: articleUrl("en", "topic"),
+      ar: articleUrl("ar", "sujet"),
+    };
+    for (const lang of ["fr", "en", "ar"]) {
+      expect(alternatesOf(urls[lang], lang, [slugs])).toEqual(urls);
+    }
+  });
+
   it("falls back to every home page for an unknown path", () => {
     expect(alternatesOf("/this-route-does-not-exist", "fr")).toEqual({
       fr: ROUTES.home.fr,

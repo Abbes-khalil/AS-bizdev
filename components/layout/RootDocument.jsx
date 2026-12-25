@@ -2,8 +2,12 @@ import "@/styles/globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import Layout from "@/components/layout/Layout";
+import { EDITORIAL_ARTICLES } from "@/lib/data/editorialArticles";
 import { LanguageProvider } from "@/lib/i18n/LanguageProvider";
 import { DIR } from "@/lib/routes";
+
+/** Slugs of the site's own articles, for direct links in the language switcher. */
+const ARTICLE_SLUGS = EDITORIAL_ARTICLES.map((article) => article.slug);
 
 /**
  * Sets `<html lang dir>` from the address, during HTML parsing. Only the
@@ -55,7 +59,7 @@ export default function RootDocument({ lang, langFromPath = false, children }) {
         <noscript>
           <style>{`[data-scroll-reveal]{opacity:1!important;transform:none!important}`}</style>
         </noscript>
-        <LanguageProvider>
+        <LanguageProvider articleSlugs={ARTICLE_SLUGS}>
           <Layout>{children}</Layout>
         </LanguageProvider>
       </body>
